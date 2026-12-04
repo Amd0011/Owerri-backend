@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: owerri-campus-backend
+    runtime: docker
+    plan: free
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: .
+    envVars:
+      - key: DB_PATH
+        value: /data/owerri.db

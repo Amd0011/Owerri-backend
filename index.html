@@ -1,0 +1,1872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#0f1a14">
+<!-- Set this to your backend URL after you deploy the server (see server/README.md).
+     Leave it empty to run offline: the game then saves only on the device. -->
+<script>window.OWERRI_API = "";</script>
+<title>Owerri Campus Lifestyle — 3D campus life sim</title>
+<meta name="description" content="A Nigerian campus life sim set in Owerri. Balance hunger, energy and money, survive rent every Saturday, write your exams and graduate with a class of degree.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Owerri Campus">
+<meta name="application-name" content="Owerri Campus Lifestyle">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Owerri Campus Lifestyle">
+<meta property="og:title" content="Owerri Campus Lifestyle">
+<meta property="og:description" content="Pick your start, survive rent every Saturday, pass your exams. A campus life sim set in Owerri, Nigeria.">
+<meta property="og:image" content="social-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Owerri Campus Lifestyle">
+<meta name="twitter:description" content="Pick your start, survive rent every Saturday, pass your exams. A campus life sim set in Owerri, Nigeria.">
+<meta name="twitter:image" content="social-card.png">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%;
+    background: #0b1410;
+    color: #e8f5ec;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background:
+      radial-gradient(1200px 600px at 10% -10%, rgba(53,208,127,0.10), transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, rgba(255,209,102,0.07), transparent 60%),
+      #0b1410;
+  }
+  #app { max-width: 560px; margin: 0 auto; padding: 12px 14px 40px; }
+
+  /* header */
+  .cloud-btn { width: 32px; height: 32px; border-radius: 999px; border: 1px solid #2c5a44; background: #12241a;
+    color: #9fe6bd; font-size: 16px; line-height: 1; flex: 0 0 auto; cursor: pointer; padding: 0; }
+  .cloud-btn:hover { border-color: #35d07f; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 2px 10px; }
+  .brand { font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+  .brand small { display: block; font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: #7fae95; margin-top: 2px; }
+  .clock { text-align: right; font-variant-numeric: tabular-nums; }
+  .clock .t { font-size: 20px; font-weight: 800; color: #ffd166; letter-spacing: 0.01em; }
+  .clock .d { font-size: 10.5px; color: #8fae9c; letter-spacing: 0.1em; text-transform: uppercase; }
+
+  /* stats */
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  .stat {
+    background: #14231b; border: 1px solid #1f3a2c; border-radius: 14px;
+    padding: 9px 11px; display: flex; flex-direction: column; gap: 5px;
+  }
+  .stat .row { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+  .stat .k { font-size: 11px; color: #9dc0ad; letter-spacing: 0.04em; display: flex; align-items: center; gap: 4px; }
+  .stat .v { font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .bar { height: 5px; border-radius: 99px; background: #0d1a14; overflow: hidden; }
+  .bar > i { display: block; height: 100%; border-radius: 99px; background: #35d07f; transition: width 0.4s ease, background 0.4s ease; }
+  .stat.money { grid-column: span 2; flex-direction: row; align-items: center; justify-content: space-between; }
+  .stat.money .v { font-size: 19px; color: #ffd166; }
+  .stat.cgpa .v { color: #8fd6ff; }
+  .warn { color: #ff7b7b !important; }
+
+  /* tabs */
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto; border: 1px solid #1f3a2c; background: #13221a; color: #b9d6c6;
+    border-radius: 999px; padding: 8px 13px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; white-space: nowrap; transition: all 0.18s ease; font-family: inherit;
+  }
+  .tab.active { background: #35d07f; border-color: #35d07f; color: #07140d; }
+
+  /* actions */
+  .section-title { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: #7fae95; margin: 6px 2px 8px; }
+  .actions { display: flex; flex-direction: column; gap: 8px; }
+  .act {
+    display: flex; align-items: center; gap: 11px; width: 100%; text-align: left;
+    background: #14231b; border: 1px solid #1f3a2c; border-radius: 14px; padding: 11px 12px;
+    color: #e8f5ec; cursor: pointer; transition: transform 0.12s ease, border-color 0.18s ease, background 0.18s ease;
+    font-family: inherit;
+  }
+  .act:active { transform: scale(0.987); }
+  .act:hover { border-color: #2c5a44; }
+  .act:disabled { opacity: 0.42; cursor: not-allowed; }
+  .act .ic { font-size: 20px; width: 26px; text-align: center; }
+  .act .body { flex: 1; min-width: 0; }
+  .act .name { font-size: 14px; font-weight: 700; }
+  .act .meta { font-size: 11px; color: #8fae9c; margin-top: 3px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .act .meta b { color: #ffd166; font-weight: 700; }
+  .act .meta i { color: #9dc0ad; font-style: normal; }
+  .cost { font-size: 12px; font-weight: 800; color: #ffd166; white-space: nowrap; }
+  .cost.free { color: #35d07f; }
+  .cost.earn { color: #35d07f; }
+
+  /* log */
+  .log { margin-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+  .line {
+    font-size: 12px; line-height: 1.45; color: #b7d3c4;
+    background: #112019; border-left: 2px solid #2c5a44; border-radius: 0 10px 10px 0;
+    padding: 7px 10px; animation: fadeUp 0.35s ease;
+  }
+  .line.new { border-left-color: #35d07f; background: #14281e; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* modal */
+  .modal-wrap {
+    position: fixed; inset: 0; background: rgba(4,10,7,0.72); backdrop-filter: blur(4px);
+    display: none; align-items: center; justify-content: center; padding: 20px; z-index: 50;
+  }
+  .modal-wrap.show { display: flex; }
+  .modal {
+    background: #14231b; border: 1px solid #2c5a44; border-radius: 20px; padding: 20px;
+    max-width: 400px; width: 100%; animation: pop 0.25s ease;
+  }
+  @keyframes pop { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+  .modal h2 { margin: 0 0 8px; font-size: 18px; }
+  .modal p { margin: 0 0 14px; font-size: 13.5px; line-height: 1.55; color: #b7d3c4; }
+  .modal input {
+    width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid #2c5a44;
+    background: #0d1a14; color: #e8f5ec; font-size: 15px; margin-bottom: 14px; font-family: inherit;
+  }
+  .modal .btn {
+    width: 100%; padding: 12px; border-radius: 12px; border: none; background: #35d07f;
+    color: #07140d; font-weight: 800; font-size: 14px; cursor: pointer; font-family: inherit;
+  }
+  .modal .btn.ghost { background: transparent; color: #9dc0ad; border: 1px solid #2c5a44; margin-top: 8px; font-weight: 700; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .chip { font-size: 10.5px; padding: 5px 9px; border-radius: 999px; background: #0d1a14; border: 1px solid #2c5a44; color: #9dc0ad; letter-spacing: 0.04em; }
+  .chip.hot { color: #ffd166; border-color: #6b5a24; }
+  #stage { position: relative; margin: 0 16px 12px; height: 260px; border-radius: 16px; overflow: hidden;
+    background: #0e1a14; border: 1px solid #22402f; }
+  #stage canvas { display: block; width: 100%; height: 100%; }
+  .stage-hud { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center;
+    justify-content: space-between; gap: 8px; padding: 7px 10px;
+    background: linear-gradient(to top, rgba(6,14,10,0.9), rgba(6,14,10,0)); font-size: 11.5px; color: #b7d3c4; }
+  .stage-hud button { border: 1px solid #2c5a44; background: rgba(10,22,16,0.85); color: #9fe6bd;
+    border-radius: 999px; padding: 5px 12px; font-size: 11.5px; font-family: inherit; cursor: pointer; }
+  .swatches { display: flex; gap: 7px; flex-wrap: wrap; margin: 0 0 12px; }
+  .sw { width: 30px; height: 30px; border-radius: 9px; border: 2px solid transparent; cursor: pointer; padding: 0; }
+  .sw.on { border-color: #e8f5ec; }
+  .look-label { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #7fa892; margin: 0 0 6px; }
+  .people { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 12px; -webkit-overflow-scrolling: touch; }
+  .people::-webkit-scrollbar { display: none; }
+  .person { flex: 0 0 auto; min-width: 96px; background: #101d16; border: 1px solid #24402f; border-radius: 12px; padding: 7px 10px; }
+  .person .who { font-size: 10.5px; color: #9dc0ad; letter-spacing: 0.02em; }
+  .person .lv { font-size: 12.5px; font-weight: 700; color: #e8f5ec; margin-top: 1px; }
+  .person .bar { height: 4px; border-radius: 4px; background: #1c3226; margin-top: 6px; overflow: hidden; }
+  .person .bar i { display: block; height: 100%; background: #ff8fb1; }
+  .biz { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 16px 10px; padding: 9px 12px; border-radius: 12px; background: #12241a; border: 1px solid #2c5a44; font-size: 12px; color: #b7d3c4; }
+  .biz b { color: #ffd166; }
+  footer { text-align: center; font-size: 10.5px; color: #557a66; margin-top: 26px; letter-spacing: 0.08em; }
+  @media (min-width: 460px) { .stats { grid-template-columns: repeat(3, 1fr); } .stat.money { grid-column: span 3; } }
+  .cloud { display: flex; align-items: center; gap: 8px; margin: 0 16px 10px; padding: 8px 10px; border-radius: 12px;
+    background: #101d16; border: 1px solid #24402f; font-size: 11.5px; color: #9dc0ad; }
+  .cloud .dot { width: 7px; height: 7px; border-radius: 50%; background: #557a66; flex: 0 0 auto; }
+  .cloud .dot.live { background: #35d07f; box-shadow: 0 0 8px #35d07f; }
+  .cloud .txt { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cloud button { border: 1px solid #2c5a44; background: #0d1a14; color: #9fe6bd; border-radius: 999px;
+    padding: 5px 10px; font-size: 11px; font-family: inherit; cursor: pointer; flex: 0 0 auto; }
+  .cloud button.primary { background: #35d07f; color: #07140d; border-color: #35d07f; font-weight: 800; }
+  .lb-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid #1c3226; font-size: 12.5px; color: #dcefe4; }
+  .lb-row b { color: #ffd166; }
+  .lb-row .n { flex: 1 1 auto; }
+  .lb-head { font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: #7fa892; margin: 14px 0 2px; }
+  .cloud-note { font-size: 11.5px; color: #7fa892; line-height: 1.5; margin: 8px 0 0; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand">Owerri Campus Lifestyle<small>Hostel · Lecture · Hustle</small></div>
+    <div class="clock"><div class="t" id="timeLabel">08:00</div><div class="d" id="dayLabel">Mon · Day 1</div></div>
+    <button id="cloudBtn" class="cloud-btn" type="button" title="Accounts and cloud saves">&#9729;</button>
+  </header>
+
+  <div id="stage">
+    <canvas id="scene"></canvas>
+    <div class="stage-hud"><span id="stagePlace">Hostel</span><button id="customizeBtn" type="button">Customize</button></div>
+  </div>
+  <section class="stats" id="stats"></section>
+  <section class="people" id="people"></section>
+  <div class="cloud" id="cloudBar">
+    <span class="dot" id="cloudDot"></span>
+    <span class="txt" id="cloudTxt">Offline save on this device</span>
+    <button type="button" id="cloudAct">Sign in</button>
+  </div>
+  <div class="biz" id="bizBar" style="display:none"></div>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="section-title" id="placeTitle"></div>
+  <main class="actions" id="actions"></main>
+  <div class="section-title" style="margin-top:18px;">Activity</div>
+  <section class="log" id="log"></section>
+  <footer>Owerri Campus Lifestyle · a campus life sim · v6.0 city build</footer>
+</div>
+
+<div class="modal-wrap" id="modalWrap">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============ data ============ */
+  var WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  var RENT = 10000;
+  var SEMESTER_DAYS = 7;
+  var TOTAL_SEMESTERS = 4;
+  var HOUR_MS = 8000;
+
+  var STARTS = [
+    { id: "uncle", label: "Uncle Abroad", money: 120000, hustle: 1, study: 1,
+      blurb: "Daddy has money. New phone, clean hostel, no loan. Everyone wants to be your friend." },
+    { id: "hustler", label: "Hustler", money: 15000, hustle: 1.35, study: 1,
+      blurb: "You hustle for everything. Side gigs pay 35% more, but the hostel is rough." },
+    { id: "scholar", label: "Scholarship Kid", money: 40000, hustle: 1, study: 1.4,
+      blurb: "Brained up on a state scholarship. Studying gives extra CGPA." }
+  ];
+
+  /* people you can actually build a relationship with */
+  var RELS = [
+    { id: "chidi",   name: "Chidi",      role: "Roommate",        ic: "\ud83d\udecc" },
+    { id: "amaka",   name: "Amaka",      role: "Coursemate",      ic: "\ud83d\udc69\u200d\ud83c\udf93" },
+    { id: "okonkwo", name: "Dr. Okonkwo", role: "Lecturer",       ic: "\ud83d\udc68\u200d\ud83c\udfeb" },
+    { id: "nkechi",  name: "Mama Nkechi", role: "Buka owner",     ic: "\ud83c\udf73" }
+  ];
+
+  /* life after graduation */
+  var CITY_RENT = 18000;
+  var CAREER_WEEKS = 12;
+  var RANKS = ["Entry", "Junior", "Officer", "Senior", "Manager", "Head of unit"];
+  var JOBS = [
+    { min: 4.3, title: "Graduate trainee, oil servicing", pay: 145000 },
+    { min: 3.5, title: "Bank operations officer", pay: 110000 },
+    { min: 2.4, title: "Secondary school teacher", pay: 78000 },
+    { min: 0,   title: "Sales rep on Douglas Road", pay: 52000 }
+  ];
+
+  /* the small business you can grow from a tray to a shop */
+  var BIZ_STEPS = [
+    { level: 1, name: "Phone case tray",  cost: 25000, income: 900  },
+    { level: 2, name: "Accessories stall", cost: 22000, income: 2100 },
+    { level: 3, name: "Lock-up shop",     cost: 45000, income: 3900 },
+    { level: 4, name: "Second shop",      cost: 90000, income: 6600 }
+  ];
+
+  var PLACES = [
+    {
+      id: "hostel", name: "Hostel", icon: "\ud83d\uded1", title: "Your room in the hostel",
+      actions: [
+        { ic: "\ud83d\ude34", name: "Sleep", hours: 8, money: 0, needs: { energy: 85, hunger: -12, hygiene: -6 } },
+        { ic: "\ud83d\udebf", name: "Bath", hours: 1, money: 100, needs: { hygiene: 45 } },
+        { ic: "\ud83c\udf5c", name: "Cook indomie", hours: 1, money: 300, needs: { hunger: 28, fun: 3 } },
+        { ic: "\ud83d\udcd6", name: "Read your notes", hours: 2, money: 0, cgpa: 0.02, needs: { energy: -10, fun: -3 } },
+        { ic: "\ud83d\udde3\ufe0f", name: "Gist with Chidi", hours: 1, money: 0, needs: { social: 10, fun: 6 }, rel: "chidi", relGain: 14 }
+      ]
+    },
+    {
+      id: "lecture", name: "Lecture", icon: "\ud83c\udf93", campusOnly: true, title: "Faculty of Science, lecture theatre",
+      actions: [
+        { ic: "\u270f\ufe0f", name: "Attend lecture", hours: 2, money: 0, cgpa: 0.05, needs: { energy: -12, fun: -4, social: 3 } },
+        { ic: "\ud83d\udcac", name: "Skip and gist outside", hours: 1, money: 0, cgpa: -0.015, needs: { fun: 12, social: 8 } },
+        { ic: "\ud83d\udcc4", name: "Buy handout", hours: 0, money: 1000, needs: { fun: -2 }, cgpa: 0.02 },
+        { ic: "\ud83d\udc68\u200d\ud83c\udfeb", name: "Visit Dr. Okonkwo's office", hours: 1, money: 0, cgpa: 0.01, needs: { energy: -4 }, rel: "okonkwo", relGain: 13 }
+      ]
+    },
+    {
+      id: "cafeteria", name: "Cafeteria", icon: "\ud83c\udf5b", title: "Mama Nkechi's buka",
+      actions: [
+        { ic: "\ud83c\udf5a", name: "Jollof & chicken", hours: 1, money: 900, needs: { hunger: 42, fun: 5 } },
+        { ic: "\ud83e\udd58", name: "Beans & plantain", hours: 1, money: 500, needs: { hunger: 28 } },
+        { ic: "\ud83d\udca7", name: "Bottle water", hours: 0, money: 200, needs: { hunger: 6 } },
+        { ic: "\ud83c\udf73", name: "Help Mama Nkechi at the buka", hours: 2, money: 900, needs: { energy: -12, hygiene: -5 }, rel: "nkechi", relGain: 16 }
+      ]
+    },
+    {
+      id: "library", name: "Library", icon: "\ud83d\udcda", campusOnly: true, title: "Main library, silent floor",
+      actions: [
+        { ic: "\ud83d\udcda", name: "Serious study", hours: 3, money: 0, cgpa: 0.06, needs: { energy: -25, hygiene: -6, fun: -6 } },
+        { ic: "\ud83d\udc65", name: "Group reading", hours: 2, money: 0, cgpa: 0.03, needs: { social: 12, energy: -10 } },
+        { ic: "\ud83d\udc69\u200d\ud83c\udf93", name: "Read with Amaka", hours: 2, money: 0, cgpa: 0.04, needs: { social: 10, fun: 4, energy: -8 }, rel: "amaka", relGain: 15 }
+      ]
+    },
+    {
+      id: "hustle", name: "Hustle", icon: "\ud83d\udcbc", title: "Campus gate, where money moves",
+      actions: [
+        { ic: "\ud83d\udc88", name: "Barbing", hours: 2, money: 1800, hustlePay: true, skill: "hustle", skillGain: 6, needs: { energy: -15, social: 4 } },
+        { ic: "\ud83d\udd0c", name: "Phone charging point", hours: 1, money: 700, hustlePay: true, skill: "hustle", skillGain: 6, needs: { energy: -6 } },
+        { ic: "\ud83d\udc55", name: "Laundry run", hours: 2, money: 1400, hustlePay: true, skill: "hustle", skillGain: 6, needs: { energy: -12, hygiene: -4 } },
+        { ic: "\ud83d\udef5", name: "Campus delivery", hours: 2, money: 2200, hustlePay: true, skill: "hustle", skillGain: 6, needs: { energy: -25, hunger: -8 } }
+      ]
+    },
+    {
+      id: "nightlife", name: "Nightlife", icon: "\ud83c\udf89", title: "Concorde and the strip",
+      actions: [
+        { ic: "\ud83c\udf89", name: "Party all night", hours: 3, money: 2500, needs: { fun: 38, social: 22, energy: -22 } },
+        { ic: "\ud83c\udf7b", name: "Small chops & chill", hours: 2, money: 1200, needs: { fun: 18, social: 10, hunger: 10 } },
+        { ic: "\ud83c\udfac", name: "Cinema night", hours: 2, money: 1500, needs: { fun: 20, social: 6 } }
+      ]
+    },
+    {
+      id: "chapel", name: "Chapel", icon: "\u26ea", title: "Campus chapel",
+      actions: [
+        { ic: "\ud83d\ude4f", name: "Sunday service", hours: 2, money: 0, needs: { social: 15, fun: 6, hunger: 8 } },
+        { ic: "\ud83c\udfb6", name: "Choir practice", hours: 2, money: 0, needs: { social: 18, fun: 10, energy: -8 } }
+      ]
+    },
+    {
+      id: "market", name: "Market", icon: "\ud83c\udfe5", title: "Douglas Road market",
+      actions: [
+        { ic: "\ud83e\udd6c", name: "Buy foodstuff for the week", hours: 2, money: 2500, needs: { hunger: 45, energy: -8 } },
+        { ic: "\ud83d\udc57", name: "Bargain for new clothes", hours: 2, money: 3000, needs: { social: 12, fun: 8, hygiene: 10 }, skill: "social", skillGain: 4 },
+        { ic: "\ud83d\udce6", name: "Wholesale run for your shop", hours: 2, money: 6000, needs: { energy: -10 }, bizBoost: 3200 },
+        { ic: "\ud83d\udc40", name: "Window shop", hours: 1, money: 0, needs: { fun: 4, energy: -3 } }
+      ]
+    },
+    {
+      id: "field", name: "Sports", icon: "\u26bd", title: "School sports complex",
+      actions: [
+        { ic: "\u26bd", name: "Play football with the boys", hours: 2, money: 0, needs: { fun: 24, social: 16, energy: -20, hygiene: -14 }, skill: "social", skillGain: 5 },
+        { ic: "\ud83c\udfc3", name: "Morning jog", hours: 1, money: 0, needs: { energy: -8, fun: 6, hygiene: -10, hunger: -4 }, skill: "social", skillGain: 2 },
+        { ic: "\ud83e\udd4a", name: "Watch a match", hours: 1, money: 0, needs: { fun: 12, social: 8 } }
+      ]
+    },
+    {
+      id: "biz", name: "Business", icon: "\ud83c\udfea", title: "Your business at the junction",
+      actions: [
+        { ic: "\ud83e\uddfa", name: "Start with a phone case tray", hours: 2, money: 25000, bizLevel: 1, needs: { energy: -10 } },
+        { ic: "\ud83d\uded2", name: "Upgrade to an accessories stall", hours: 3, money: 22000, bizLevel: 2, needs: { energy: -14 } },
+        { ic: "\ud83c\udfea", name: "Rent a lock-up shop", hours: 4, money: 45000, bizLevel: 3, needs: { energy: -18 } },
+        { ic: "\ud83c\udfec", name: "Open a second shop", hours: 5, money: 90000, bizLevel: 4, needs: { energy: -22 } },
+        { ic: "\ud83d\udcd2", name: "Mind the shop yourself", hours: 4, money: 0, bizWork: true, needs: { energy: -16, hygiene: -5, fun: -4 } },
+        { ic: "\ud83d\udcd7", name: "Check your books", hours: 0, money: 0, bizBooks: true }
+      ]
+    },
+    {
+      id: "office", name: "Office", icon: "\ud83c\udfe2", phase: "career", title: "Your workplace",
+      actions: [
+        { ic: "\ud83d\udcbc", name: "Work a full day", hours: 8, money: 0, jobDay: 1, needs: { energy: -30, hunger: -10, fun: -8 } },
+        { ic: "\ud83c\udf19", name: "Stay back for overtime", hours: 4, money: 0, jobDay: 0.6, needs: { energy: -22, fun: -10, hygiene: -4 } },
+        { ic: "\ud83e\udd1d", name: "Network with senior staff", hours: 2, money: 0, skill: "social", skillGain: 6, needs: { energy: -6 } },
+        { ic: "\ud83d\udcc8", name: "Ask the boss for a review", hours: 1, money: 0, jobReview: true, needs: { energy: -4 } }
+      ]
+    }
+  ];
+
+  var EVENTS = [
+    { w: 6, fn: function () { S.needs.energy = clamp(S.needs.energy - 6); S.needs.fun = clamp(S.needs.fun - 4); log("\u26a1 NEPA took light. Your phone dies and the room turns into an oven."); } },
+    { w: 5, fn: function () {
+        if (S.money >= 1000) { S.money -= 1000; log("\ud83d\udcc4 Course rep collects \u20a61,000 for handouts."); }
+        else { log("\ud83d\udcc4 Course rep wants \u20a61,000 for handouts. You have nothing. He marks your name."); S.needs.fun = clamp(S.needs.fun - 6); }
+      } },
+    { w: 6, fn: function () { S.money += 2000; log("\ud83d\udcb8 A friend refunds you \u20a62,000. Blessings."); } },
+    { w: 5, fn: function () {
+        if (S.money >= 700) { S.money -= 700; S.needs.hunger = clamp(S.needs.hunger + 18); log("\ud83c\udf27\ufe0f Rain starts. You buy hot suya for \u20a6700."); }
+        else { log("\ud83c\udf27\ufe0f Rain starts. You shelter under Faculty of Science, hungry and cold."); S.needs.fun = clamp(S.needs.fun - 4); }
+      } },
+    { w: 5, fn: function () { S.needs.hunger = clamp(S.needs.hunger + 15); S.needs.social = clamp(S.needs.social + 8); log("\u26ea Chapel gives out free rice and stew after service. You chop."); } },
+    { w: 3, fn: function () {
+        var lost = Math.min(S.money, 1500); S.money -= lost;
+        log("\ud83d\ude30 Robbery scare near Nekede. You lose \u20a6" + lost + " but keep your phone.");
+      } },
+    { w: 4, fn: function () { S.needs.fun = clamp(S.needs.fun - 5); log("\ud83d\udce2 ASUU strike rumour spreads. Everyone is checking their timetable."); } },
+    { w: 5, fn: function () { S.money += 500; log("\ud83e\ude99 You find \u20a6500 on the walkway near the library."); } },
+    { w: 4, fn: function () { S.needs.social = clamp(S.needs.social + 10); S.needs.fun = clamp(S.needs.fun + 8); S.needs.hunger = clamp(S.needs.hunger + 10); log("\ud83c\udf82 Your coursemate invites you for birthday jollof."); } },
+    { w: 3, fn: function () { S.needs.energy = clamp(S.needs.energy - 10); S.needs.hygiene = clamp(S.needs.hygiene - 8); log("\ud83d\udca6 Water ran out in the hostel. No bath today."); } }
+  ];
+
+  /* ============ state ============ */
+  var S = null;
+  var currentPlace = "hostel";
+  var newLogIndex = -1;
+
+  function clamp(v, lo, hi) {
+    if (hi === undefined) { hi = 100; lo = 0; }
+    return Math.max(lo, Math.min(hi, v));
+  }
+  function money(n) {
+    var neg = n < 0;
+    n = Math.abs(Math.round(n));
+    var s = String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return (neg ? "-\u20a6" : "\u20a6") + s;
+  }
+  function fmtTime(h) { return (h < 10 ? "0" : "") + h + ":00"; }
+  function weekday() { return WEEKDAYS[(S.day - 1) % 7]; }
+  function semesterDay() { return ((S.day - 1) % SEMESTER_DAYS) + 1; }
+  function relDef(id) {
+    for (var i = 0; i < RELS.length; i++) if (RELS[i].id === id) return RELS[i];
+    return { name: id, role: "" };
+  }
+  function relWord(v) {
+    if (v >= 85) return "Inner circle";
+    if (v >= 65) return "Close";
+    if (v >= 45) return "Friend";
+    if (v >= 25) return "Acquaintance";
+    return "Stranger";
+  }
+  function bizNow() { return S.biz.level > 0 ? BIZ_STEPS[S.biz.level - 1] : null; }
+  function bizDaily() {
+    var b = bizNow();
+    if (!b) return 0;
+    return Math.round(b.income * (1 + (S.skills.hustle || 0) / 300));
+  }
+
+  function newGame(name) {
+    var st = STARTS[Math.floor(Math.random() * STARTS.length)];
+    S = {
+      name: name || "Ifeanyi",
+      start: st.id,
+      blurb: st.blurb,
+      hustle: st.hustle,
+      study: st.study,
+      money: st.money,
+      cgpa: 3.0,
+      debt: 0,
+      needs: { hunger: 70, energy: 75, hygiene: 65, fun: 55, social: 50 },
+      rels: { chidi: 25, amaka: 20, okonkwo: 15, nkechi: 30 },
+      skills: { hustle: 5, social: 5 },
+      biz: { level: 0 },
+      bizBoost: 0,
+      look: { skin: 2, hair: 0, hairStyle: 0, top: 0, bottom: 0 },
+      phase: "campus",
+      job: null,
+      careerWeeks: 0,
+      finished: false,
+      day: 1,
+      hour: 8,
+      semester: 1,
+      graduated: false,
+      log: []
+    };
+    log("Welcome to Owerri Campus Lifestyle, " + S.name + ". You got the " + st.label + " start. " + st.blurb);
+    currentPlace = "hostel";
+    save();
+    render();
+  }
+
+  function log(msg) {
+    S.log.push(msg);
+    if (S.log.length > 60) S.log.shift();
+    newLogIndex = S.log.length - 1;
+  }
+
+  /* ============ time ============ */
+  function decayNeeds() {
+    S.needs.hunger = clamp(S.needs.hunger - 3.2);
+    S.needs.energy = clamp(S.needs.energy - 2.4);
+    S.needs.hygiene = clamp(S.needs.hygiene - 1.6);
+    S.needs.fun = clamp(S.needs.fun - 2.0);
+    S.needs.social = clamp(S.needs.social - 1.4);
+  }
+
+  function advanceHour() {
+    if (!S) return;
+    if (S.graduated && S.phase !== "career") return;
+    S.hour += 1;
+    if (S.hour >= 24) {
+      S.hour = 0;
+      S.day += 1;
+      onNewDay();
+    }
+    decayNeeds();
+    maybeEvent();
+    save();
+  }
+
+  function advanceHours(n) {
+    for (var i = 0; i < n; i++) advanceHour();
+    render();
+  }
+
+  function onNewDay() {
+    if (weekday() === "Sat") payRent();
+
+    if (S.biz.level > 0) {
+      var takings = bizDaily() + (S.bizBoost || 0);
+      S.bizBoost = 0;
+      S.money += takings;
+      log("\ud83c\udfea " + bizNow().name + " takings: +" + money(takings));
+    }
+    if (S.rels.nkechi >= 60 && S.needs.hunger < 70) {
+      S.needs.hunger = clamp(S.needs.hunger + 18);
+      log("\ud83c\udf72 Mama Nkechi sent food to your room. You no go sleep hungry.");
+    }
+    if (S.rels.amaka >= 70) {
+      S.needs.fun = clamp(S.needs.fun + 6);
+      S.needs.social = clamp(S.needs.social + 6);
+    }
+
+    if (S.phase === "career") {
+      if (weekday() === "Mon") {
+        S.careerWeeks += 1;
+        var sal = Math.round(S.job.pay * (1 + S.job.rank * 0.18) / 4);
+        S.money += sal;
+        log("\ud83d\udcbc Salary: +" + money(sal) + " \u00b7 " + RANKS[S.job.rank] + " " + S.job.title);
+        if (S.careerWeeks % 3 === 0 && S.job.rank < RANKS.length - 1) {
+          var strength = (S.skills.hustle + S.skills.social) / 2 + Math.random() * 35;
+          if (strength > 45) {
+            S.job.rank += 1;
+            log("\ud83d\udcc8 Promoted to " + RANKS[S.job.rank] + ". Your pay just moved.");
+          } else {
+            log("\ud83d\udcc9 No promotion this quarter. Sharpen your skills first.");
+          }
+        }
+        if (S.careerWeeks >= CAREER_WEEKS && !S.finished) finishCareer();
+      }
+    } else {
+      var sd = (S.day - 1) % SEMESTER_DAYS;
+      if (sd === 0 && S.day > 1) runExam();
+    }
+
+    if (S.needs.hunger < 12) { log("\ud83d\ude15 You wake up weak from hunger. Eat something."); }
+    if (S.debt > 0) { S.debt = Math.round(S.debt * 1.02); }
+  }
+
+  function payRent() {
+    var rent = S.phase === "career" ? CITY_RENT : RENT;
+    if (S.money >= rent) {
+      S.money -= rent;
+      log("\ud83c\udfe0 Rent paid: " + money(rent) + ". Baba Landlord nods at you.");
+    } else {
+      var short = rent - S.money;
+      S.money = 0;
+      if (S.rels.chidi >= 55) {
+        var help = Math.min(short, 5000);
+        short -= help;
+        log("\ud83e\udd1d Chidi dashed you " + money(help) + " so Baba Landlord no go vex.");
+      }
+      if (short > 0) S.debt += short;
+      log("\ud83d\ude2c Rent short by " + money(short) + ". Baba Landlord adds it to your debt.");
+    }
+  }
+
+  function maybeEvent() {
+    if (Math.random() > 0.13) return;
+    var total = 0, i;
+    for (i = 0; i < EVENTS.length; i++) total += EVENTS[i].w;
+    var r = Math.random() * total;
+    for (i = 0; i < EVENTS.length; i++) {
+      r -= EVENTS[i].w;
+      if (r <= 0) { EVENTS[i].fn(); return; }
+    }
+  }
+
+  function runExam() {
+    var sem = S.semester;
+    var msg;
+    if (S.rels.okonkwo >= 60) {
+      S.cgpa = clamp(S.cgpa + 0.12, 0, 5);
+      log("\ud83d\udc68\u200d\ud83c\udfeb Dr. Okonkwo hinted at the questions. Free marks.");
+    }
+    if (S.rels.amaka >= 70) {
+      S.cgpa = clamp(S.cgpa + 0.08, 0, 5);
+      log("\ud83d\udc69\u200d\ud83c\udf93 Amaka dragged you through the past questions.");
+    }
+    if (S.cgpa >= 4.3) msg = "You finish top of the class. The course rep bows.";
+    else if (S.cgpa >= 3.5) msg = "Solid results. Your parents will hear about this one.";
+    else if (S.cgpa >= 2.4) msg = "You pass. Somehow. Thank God for grace.";
+    else msg = "You have carryovers. Extra year is loading unless you sit up.";
+    S.cgpa = clamp(S.cgpa + (3.2 - S.cgpa) * 0.06 + (Math.random() * 0.12 - 0.06), 0, 5);
+    log("\ud83d\udcdd Semester " + sem + " exams done. " + msg);
+    S.semester += 1;
+    if (S.semester > TOTAL_SEMESTERS) { graduate(); }
+    else {
+      showModal("Semester " + sem + " Results",
+        "<p>" + msg + "<br><br>Your CGPA is now <b>" + S.cgpa.toFixed(2) + "</b>.<br>Semester " + S.semester + " starts now.</p>",
+        [{ label: "Continue", primary: true }]);
+    }
+    save();
+  }
+
+  function closestPerson() {
+    var best = null, bestV = -1;
+    for (var i = 0; i < RELS.length; i++) {
+      var v = S.rels[RELS[i].id] || 0;
+      if (v > bestV) { bestV = v; best = RELS[i]; }
+    }
+    return best ? best.name + " \u00b7 " + relWord(bestV) : "nobody yet";
+  }
+
+  function startCareer(title, pay) {
+    S.phase = "career";
+    S.job = { title: title, pay: pay, rank: 0 };
+    S.careerWeeks = 0;
+    S.finished = false;
+    currentPlace = "office";
+    log("\ud83d\udcbc You started as " + title + " on " + money(pay) + " a month. Rent is " + money(CITY_RENT) + " now.");
+    save();
+    render();
+  }
+
+  function finishCareer() {
+    S.finished = true;
+    var html = "<p>Twelve weeks on the job.<br><br><b>" + S.name + "</b><br>" +
+      RANKS[S.job.rank] + " \u00b7 " + S.job.title + "<br>" +
+      "Monthly pay <b>" + money(Math.round(S.job.pay * (1 + S.job.rank * 0.18))) + "</b><br>" +
+      "Cash in hand " + money(S.money) +
+      (S.debt > 0 ? "<br>Debt " + money(S.debt) : "") +
+      (S.biz.level > 0 ? "<br>Still running: " + bizNow().name : "") +
+      "<br>Closest person: <b>" + closestPerson() + "</b></p>" +
+      "<p>You can keep going as long as you like.</p>";
+    showModal("You're settling in", html, [
+      { label: "Keep going", primary: true },
+      { label: "Start a new life", onClick: function () { startFresh(); } }
+    ]);
+  }
+
+  function graduate() {
+    S.graduated = true;
+    var cls;
+    if (S.cgpa >= 4.5) cls = "First Class Honours";
+    else if (S.cgpa >= 3.5) cls = "Second Class Upper";
+    else if (S.cgpa >= 2.4) cls = "Second Class Lower";
+    else if (S.cgpa >= 1.5) cls = "Third Class";
+    else cls = "Pass";
+    log("\ud83c\udf93 You graduated with " + cls + "! Final CGPA " + S.cgpa.toFixed(2) + ".");
+    var html = "<p>Four semesters, one Owerri story.<br><br><b>" + S.name + "</b><br>" +
+      cls + "<br>Final CGPA <b>" + S.cgpa.toFixed(2) + "</b><br>Cash left " + money(S.money) +
+      (S.biz.level > 0 ? "<br>Business: <b>" + bizNow().name + "</b> (" + money(bizDaily()) + "/day)" : "") +
+      "<br>Closest person: <b>" + closestPerson() + "</b></p>" +
+      "<p>Now what? Pick where your life goes next.</p>";
+    var btns = [];
+    for (var i = 0; i < JOBS.length; i++) {
+      if (S.cgpa >= JOBS[i].min) {
+        (function (job) {
+          btns.push({
+            label: job.title + " \u00b7 " + money(job.pay) + "/mo",
+            primary: btns.length === 0,
+            onClick: function () { startCareer(job.title, job.pay); }
+          });
+        })(JOBS[i]);
+      }
+    }
+    if (S.biz.level >= 2) {
+      btns.push({
+        label: "Run " + bizNow().name + " full time",
+        onClick: function () { startCareer("Owner, " + bizNow().name, bizDaily() * 22); }
+      });
+    }
+    btns.push({ label: "Start a new life", onClick: function () { startFresh(); } });
+    showModal("You Graduated! \ud83c\udf93", html, btns);
+    save();
+  }
+
+  /* ============ actions ============ */
+  function canDo(a) {
+    if (!S) return false;
+    if (S.graduated && S.phase !== "career") return false;
+    if (a.bizLevel && S.biz.level !== a.bizLevel - 1) return false;
+    if (a.money > 0 && S.money < a.money) return false;
+    if (a.needs && a.needs.energy < 0 && S.needs.energy < Math.abs(a.needs.energy) * 0.5) return false;
+    return true;
+  }
+
+  function doAction(a) {
+    if (!canDo(a)) return;
+
+    if (a.hustlePay) {
+      var pay = Math.round(a.money * S.hustle);
+      S.money += pay;
+      log("\ud83d\udcb0 " + a.name + ": +" + money(pay));
+    } else if (a.money > 0) {
+      S.money -= a.money;
+      log("\ud83d\udcb8 " + a.name + ": -" + money(a.money));
+    } else if (a.name) {
+      log("\u2022 " + a.name);
+    }
+
+    if (a.needs) {
+      for (var k in a.needs) {
+        if (Object.prototype.hasOwnProperty.call(a.needs, k)) {
+          S.needs[k] = clamp(S.needs[k] + a.needs[k]);
+        }
+      }
+    }
+
+    if (a.cgpa) {
+      S.cgpa = clamp(S.cgpa + a.cgpa * (a.cgpa > 0 ? S.study : 1), 0, 5);
+    }
+
+    if (a.rel) {
+      var gain = Math.round((a.relGain || 8) * (1 + (S.skills.social || 0) / 200));
+      S.rels[a.rel] = clamp((S.rels[a.rel] || 0) + gain);
+      log("\ud83d\udc96 " + relDef(a.rel).name + " +" + gain + " (" + relWord(S.rels[a.rel]) + ")");
+    }
+
+    if (a.skill) {
+      var sk = S.skills[a.skill] || 0;
+      var before = Math.floor(sk / 25);
+      S.skills[a.skill] = clamp(sk + (a.skillGain || 4), 0, 100);
+      if (Math.floor(S.skills[a.skill] / 25) > before) {
+        log("\ud83c\udf1f Your " + a.skill + " is getting sharp (" + Math.round(S.skills[a.skill]) + "/100).");
+      }
+    }
+
+    if (a.bizBoost) {
+      S.bizBoost = (S.bizBoost || 0) + a.bizBoost;
+      log("\ud83d\udce6 Stock bought. Tomorrow's takings +" + money(a.bizBoost) + ".");
+    }
+
+    if (a.bizLevel) {
+      S.biz.level = a.bizLevel;
+      log("\ud83c\udfea You now run a " + bizNow().name.toLowerCase() + ". Takings from tomorrow.");
+    }
+
+    if (a.jobDay && S.phase === "career" && S.job) {
+      var shift = Math.round(S.job.pay * 1.8 / 22 * (1 + S.job.rank * 0.18) * a.jobDay);
+      S.money += shift;
+      log("\ud83d\udcbc " + a.name + ": +" + money(shift));
+    }
+
+    if (a.jobReview && S.phase === "career" && S.job) {
+      if (S.job.rank < RANKS.length - 1) {
+        var score = (S.skills.hustle + S.skills.social) / 2 + Math.random() * 30;
+        if (score > 50) {
+          S.job.rank += 1;
+          log("\ud83d\udcc8 The boss moved you up to " + RANKS[S.job.rank] + ".");
+        } else {
+          log("\ud83d\ude10 The boss says not yet. Do more visible work.");
+          S.needs.fun = clamp(S.needs.fun - 5);
+        }
+      } else {
+        log("\ud83d\udc51 You are already the head of your unit.");
+      }
+    }
+
+    if (a.bizWork) {
+      var shop = bizNow();
+      if (shop) {
+        var earn = Math.round(bizDaily() * 0.45 + Math.random() * 600);
+        S.money += earn;
+        log("\ud83d\udcd2 You stood behind the counter yourself: +" + money(earn));
+      }
+    }
+
+    if (window.OCL3D) {
+      window.OCL3D.setAnim(animFor(a));
+      if (window.__oclAnimTimer) clearTimeout(window.__oclAnimTimer);
+      window.__oclAnimTimer = setTimeout(function () {
+        if (window.OCL3D) window.OCL3D.setAnim("idle");
+      }, 5000);
+    }
+
+    if (a.hours > 0) advanceHours(a.hours);
+    else { save(); render(); }
+  }
+
+  /* ============ rendering ============ */
+  function statCard(key, label, icon, val, extraClass) {
+    var cls = "stat" + (extraClass ? " " + extraClass : "");
+    return '<div class="' + cls + '">' +
+      '<div class="row"><span class="k">' + icon + " " + label + '</span><span class="v' + (val < 20 ? " warn" : "") + '">' + Math.round(val) + '</span></div>' +
+      '<div class="bar"><i style="width:' + clamp(val, 0, 100) + '%;background:' + (val < 20 ? "#ff7b7b" : val < 45 ? "#ffd166" : "#35d07f") + '"></i></div>' +
+    '</div>';
+  }
+
+  function renderStats() {
+    var el = document.getElementById("stats");
+    var h = '<div class="stat money"><span class="k">\ud83d\udcb5 Cash</span><span class="v">' + money(S.money) + '</span></div>';
+    h += '<div class="stat cgpa"><span class="k">\ud83c\udf93 CGPA</span><span class="v">' + S.cgpa.toFixed(2) + '</span></div>';
+    h += '<div class="stat"><span class="k">\ud83d\udcc5 Semester</span><span class="v">' + Math.min(S.semester, TOTAL_SEMESTERS) + '/' + TOTAL_SEMESTERS + ' \u00b7 d' + semesterDay() + '</span></div>';
+    h += statCard("hunger", "Hunger", "\ud83c\udf5b", S.needs.hunger);
+    h += statCard("energy", "Energy", "\ud83d\ude34", S.needs.energy);
+    h += statCard("hygiene", "Hygiene", "\ud83d\udebf", S.needs.hygiene);
+    h += statCard("fun", "Fun", "\ud83c\udf89", S.needs.fun);
+    if (S.phase === "career" && S.job) {
+      h += '<div class="stat"><span class="k">\ud83d\udcbc ' + S.job.title + '</span><span class="v">' +
+        RANKS[S.job.rank] + ' \u00b7 ' + Math.round(S.job.pay * (1 + S.job.rank * 0.18) / 1000) + 'k/mo</span></div>';
+    }
+    if (S.debt > 0) {
+      h += '<div class="stat"><span class="k">\ud83d\udcb3 Debt</span><span class="v warn">' + money(S.debt) + '</span></div>';
+    }
+    el.innerHTML = h;
+  }
+
+  function renderTabs() {
+    var el = document.getElementById("tabs");
+    var h = "";
+    for (var i = 0; i < PLACES.length; i++) {
+      var p = PLACES[i];
+      if (p.phase && p.phase !== S.phase) continue;
+      if (p.campusOnly && S.phase === "career") continue;
+      h += '<button class="tab' + (p.id === currentPlace ? " active" : "") + '" data-place="' + p.id + '">' +
+        p.icon + " " + p.name + "</button>";
+    }
+    el.innerHTML = h;
+    var btns = el.querySelectorAll(".tab");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].addEventListener("click", function () {
+        currentPlace = this.getAttribute("data-place");
+        render();
+        Cloud.place();
+      });
+    }
+  }
+
+  function findPlace(id) {
+    for (var i = 0; i < PLACES.length; i++) {
+      if (PLACES[i].id !== id) continue;
+      var p = PLACES[i];
+      if (p.phase && p.phase !== S.phase) break;
+      if (p.campusOnly && S.phase === "career") break;
+      return p;
+    }
+    return PLACES[0];
+  }
+
+  function actionMeta(a) {
+    var bits = [];
+    if (a.hours) bits.push("<i>" + a.hours + "h</i>");
+    if (a.cgpa) bits.push("<i>CGPA " + (a.cgpa > 0 ? "+" : "") + a.cgpa.toFixed(2) + "</i>");
+    if (a.rel) bits.push("<i>\ud83d\udc96 " + relDef(a.rel).name + "</i>");
+    if (a.skill) bits.push("<i>\ud83c\udf1f " + a.skill + "</i>");
+    if (a.bizBoost) bits.push("<i>\ud83d\udce6 +" + money(a.bizBoost) + " tomorrow</i>");
+    if (a.needs) {
+      for (var k in a.needs) {
+        if (Object.prototype.hasOwnProperty.call(a.needs, k) && a.needs[k] !== 0) {
+          var arrow = a.needs[k] > 0 ? "+" : "";
+          bits.push("<i>" + k + " " + arrow + Math.round(a.needs[k]) + "</i>");
+        }
+      }
+    }
+    return bits.join("");
+  }
+
+  function renderActions() {
+    var p = findPlace(currentPlace);
+    document.getElementById("placeTitle").textContent = p.title;
+    var el = document.getElementById("actions");
+    var h = "";
+    for (var i = 0; i < p.actions.length; i++) {
+      var a = p.actions[i];
+      if (a.bizLevel && S.biz.level !== a.bizLevel - 1) continue;
+      if (a.bizWork && S.biz.level === 0) continue;
+      if (a.bizBooks && S.biz.level === 0) continue;
+      var dis = canDo(a) ? "" : " disabled";
+      var costTxt, costCls;
+      if (a.hustlePay) { costTxt = "+" + money(Math.round(a.money * S.hustle)); costCls = "cost earn"; }
+      else if (a.money > 0) { costTxt = money(a.money); costCls = "cost"; }
+      else { costTxt = "free"; costCls = "cost free"; }
+      h += '<button class="act"' + dis + ' data-i="' + i + '">' +
+        '<span class="ic">' + a.ic + '</span>' +
+        '<span class="body"><span class="name">' + a.name + '</span>' +
+        '<span class="meta">' + actionMeta(a) + '</span></span>' +
+        '<span class="' + costCls + '">' + costTxt + '</span>' +
+      "</button>";
+    }
+    el.innerHTML = h;
+    var btns = el.querySelectorAll(".act");
+    for (var j = 0; j < btns.length; j++) {
+      (function (idx) {
+        btns[idx].addEventListener("click", function () {
+          var act = p.actions[idx];
+          if (act.bizBooks) { showBooks(); return; }
+          doAction(act);
+        });
+      })(j);
+    }
+  }
+
+  function renderClock() {
+    document.getElementById("timeLabel").textContent = fmtTime(S.hour);
+    document.getElementById("dayLabel").textContent = weekday() + " \u00b7 Day " + S.day;
+  }
+
+  function renderLog() {
+    var el = document.getElementById("log");
+    var h = "";
+    var start = Math.max(0, S.log.length - 14);
+    for (var i = start; i < S.log.length; i++) {
+      h += '<div class="line' + (i === S.log.length - 1 ? " new" : "") + '">' + S.log[i] + "</div>";
+    }
+    el.innerHTML = h;
+  }
+
+  function renderPeople() {
+    var el = document.getElementById("people");
+    if (!el) return;
+    var h = "";
+    for (var i = 0; i < RELS.length; i++) {
+      var r = RELS[i];
+      var v = Math.round(S.rels[r.id] || 0);
+      h += '<div class="person">' +
+        '<div class="who">' + r.ic + " " + r.name + "</div>" +
+        '<div class="lv">' + relWord(v) + "</div>" +
+        '<div class="bar"><i style="width:' + v + '%"></i></div>' +
+        "</div>";
+    }
+    el.innerHTML = h;
+  }
+
+  function renderBizBar() {
+    var el = document.getElementById("bizBar");
+    if (!el) return;
+    var b = bizNow();
+    if (!b) { el.style.display = "none"; return; }
+    el.style.display = "flex";
+    el.innerHTML = "<span>\ud83c\udfea " + b.name + "</span><span><b>+" + money(bizDaily()) + "</b> / day</span>";
+  }
+
+  function showBooks() {
+    var b = bizNow();
+    if (!b) return;
+    var next = BIZ_STEPS[S.biz.level] || null;
+    var html = "<p><b>" + b.name + "</b><br>Daily takings: " + money(bizDaily()) +
+      "<br>Hustle skill: " + Math.round(S.skills.hustle) + "/100" +
+      (S.bizBoost ? "<br>Stock waiting: " + money(S.bizBoost) : "") + "</p>";
+    if (next) {
+      html += "<p>Next step: <b>" + next.name + "</b><br>Needs " + money(next.cost) +
+        " and would pay " + money(next.income) + " a day.</p>";
+    } else {
+      html += "<p>You have the biggest shop on the junction. Nothing left to build.</p>";
+    }
+    showModal("Your books", html, [{ label: "Close", primary: true }]);
+  }
+
+  var SKINS = ["#f4d7b8", "#e6bd95", "#cf9569", "#a2683f", "#6b4229"];
+  var HAIRS = ["#101414", "#2b1c12", "#3d2a1a", "#1c1c1c"];
+  var TOPS = ["#35d07f", "#4a8fe7", "#ffd166", "#ff8fb1", "#e8f5ec", "#a07ce0"];
+  var BOTTOMS = ["#22352a", "#2b3b52", "#4a3a2a", "#101014", "#6b4a2a"];
+
+  function animFor(a) {
+    var n = (a.name || "").toLowerCase();
+    if (n.indexOf("sleep") >= 0) return "sleep";
+    if (n.indexOf("party") >= 0 || n.indexOf("cinema") >= 0 || n.indexOf("choir") >= 0) return "dance";
+    if (n.indexOf("read") >= 0 || n.indexOf("study") >= 0 || n.indexOf("lecture") >= 0) return "sit";
+    if (n.indexOf("cook") >= 0 || n.indexOf("help") >= 0 || n.indexOf("work") >= 0 || n.indexOf("mind") >= 0 || n.indexOf("jog") >= 0) return "work";
+    if (n.indexOf("football") >= 0 || n.indexOf("delivery") >= 0 || n.indexOf("laundry") >= 0 || n.indexOf("bargain") >= 0) return "walk";
+    return "walk";
+  }
+
+  function syncStage() {
+    if (!window.OCL3D || !S) return;
+    window.OCL3D.setLook(S.look);
+    window.OCL3D.setPlace(currentPlace);
+    var el = document.getElementById("stagePlace");
+    if (el) el.textContent = findPlace(currentPlace).name;
+  }
+
+  function openAvatarEditor() {
+    var wrap = document.getElementById("modalWrap");
+    var box = document.getElementById("modalBox");
+    var h = "<h2>Your character</h2>";
+    function row(title, key, list) {
+      var s = '<p class="look-label">' + title + "</p><div class=\"swatches\">";
+      for (var i = 0; i < list.length; i++) {
+        s += '<button class="sw' + (S.look[key] === i ? " on" : "") + '" data-k="' + key + '" data-v="' + i +
+          '" style="background:' + list[i] + '"></button>';
+      }
+      return s + "</div>";
+    }
+    h += row("Skin", "skin", SKINS);
+    h += row("Hair colour", "hair", HAIRS);
+    h += '<p class="look-label">Hair style</p><div class="swatches">';
+    var names = ["Low cut", "Afro", "Braids", "Cap"];
+    for (var i = 0; i < names.length; i++) {
+      h += '<button class="chip' + (S.look.hairStyle === i ? " hot" : "") + '" data-k="hairStyle" data-v="' + i + '" type="button">' + names[i] + "</button>";
+    }
+    h += "</div>";
+    h += row("Top", "top", TOPS);
+    h += row("Bottom", "bottom", BOTTOMS);
+    h += '<button class="btn" id="lookDone">Done</button>';
+    box.innerHTML = h;
+    wrap.classList.add("show");
+
+    var btns = box.querySelectorAll("button[data-k]");
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].addEventListener("click", function () {
+        var k = this.getAttribute("data-k");
+        S.look[k] = parseInt(this.getAttribute("data-v"), 10);
+        save();
+        syncStage();
+        openAvatarEditor();
+      });
+    }
+    document.getElementById("lookDone").addEventListener("click", function () {
+      wrap.classList.remove("show");
+      render();
+    });
+  }
+
+  function render() {
+    if (!S) return;
+    renderStats();
+    renderPeople();
+    renderBizBar();
+    renderTabs();
+    renderActions();
+    renderClock();
+    renderLog();
+    syncStage();
+  }
+
+  /* ============ modal ============ */
+  function showModal(title, html, buttons) {
+    var wrap = document.getElementById("modalWrap");
+    var box = document.getElementById("modalBox");
+    var b = "";
+    for (var i = 0; i < buttons.length; i++) {
+      b += '<button class="btn' + (buttons[i].primary ? "" : " ghost") + '" data-b="' + i + '">' + buttons[i].label + "</button>";
+    }
+    box.innerHTML = "<h2>" + title + "</h2>" + html + b;
+    wrap.classList.add("show");
+    var btns = box.querySelectorAll(".btn");
+    for (var j = 0; j < btns.length; j++) {
+      (function (idx) {
+        btns[idx].addEventListener("click", function () {
+          wrap.classList.remove("show");
+          var fn = buttons[idx].onClick;
+          if (fn) fn();
+        });
+      })(j);
+    }
+  }
+
+
+  /* ============ cloud: accounts, saves, leaderboard, campus presence ============ */
+  var Cloud = (function () {
+    var API = (window.OWERRI_API || "").replace(/\/$/, "");
+    if (!API && location.protocol.indexOf("http") === 0) API = location.origin;
+    var TOKEN_KEY = "owerri-cloud-token";
+    var NAME_KEY = "owerri-cloud-name";
+    var name = null, token = null;
+    var saveTimer = null, beat = null, poll = null;
+    var lastScoreAt = 0, lastSyncAt = 0, onCampus = 0;
+
+    function el(id) { return document.getElementById(id); }
+
+    function api(path, opts) {
+      opts = opts || {};
+      var headers = { "content-type": "application/json" };
+      if (token) headers.authorization = "Bearer " + token;
+      return fetch(API + path, {
+        method: opts.method || "GET",
+        headers: headers,
+        body: opts.body ? JSON.stringify(opts.body) : undefined
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (data) {
+          if (!r.ok) throw new Error(data.error || ("Request failed (" + r.status + ")"));
+          return data;
+        });
+      });
+    }
+
+    function paint(text, live) {
+      var t = el("cloudTxt"), d = el("cloudDot"), b = el("cloudAct");
+      if (t) t.textContent = text;
+      if (d) d.className = "dot" + (live ? " live" : "");
+      if (b) {
+        b.textContent = name ? "Campus" : "Sign in";
+        b.className = name ? "" : "primary";
+      }
+    }
+
+    function signedIn() { return !!token; }
+
+    function remember() {
+      try {
+        if (token) { localStorage.setItem(TOKEN_KEY, token); localStorage.setItem(NAME_KEY, name); }
+        else { localStorage.removeItem(TOKEN_KEY); localStorage.removeItem(NAME_KEY); }
+      } catch (e) {}
+    }
+
+    function pushSave() {
+      if (!token || !S) return Promise.resolve();
+      return api("/api/save", { method: "PUT", body: { state: { S: S, currentPlace: currentPlace } } })
+        .then(function () {
+          lastSyncAt = Date.now();
+          paint(name + " · saved to cloud", true);
+          return postScore(false);
+        })
+        .catch(function (e) { paint(name + " · " + e.message, false); });
+    }
+
+    function postScore(force) {
+      if (!token || !S) return Promise.resolve();
+      if (!force && Date.now() - lastScoreAt < 6 * 60 * 1000) return Promise.resolve();
+      lastScoreAt = Date.now();
+      var biz = S.biz && S.biz.level ? S.biz.level * 45000 : 0;
+      return api("/api/leaderboard", {
+        method: "POST",
+        body: {
+          cgpa: Number(S.cgpa) || 0,
+          net_worth: Math.round((Number(S.money) || 0) + biz),
+          week: S.week || 1,
+          phase: S.phase === "career" ? "career" : "student"
+        }
+      }).catch(function () {});
+    }
+
+    function heartbeat() {
+      if (!token || !S) return;
+      api("/api/presence", { method: "POST", body: { place: currentPlace, look: S.look || {} } })
+        .catch(function () {});
+    }
+
+    function refreshPresence() {
+      api("/api/presence").then(function (data) {
+        onCampus = data.count || 0;
+        if (window.OCL3D && window.OCL3D.setPeers) window.OCL3D.setPeers(data.online || []);
+        if (token) paint(name + " · " + onCampus + " on campus", true);
+        else paint(onCampus ? onCampus + " students on campus right now" : "Offline save on this device", false);
+      }).catch(function () {
+        if (!token) paint("Offline save on this device", false);
+      });
+    }
+
+    function touch() {
+      if (!token) return;
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(pushSave, 2500);
+    }
+
+    function place() {
+      if (!token) return;
+      heartbeat();
+      refreshPresence();
+    }
+
+    function restoreFromCloud() {
+      if (!token) return Promise.reject(new Error("Sign in first."));
+      return api("/api/save").then(function (data) {
+        if (!data.save || !data.save.S) throw new Error("No cloud save on this account yet.");
+        S = data.save.S;
+        currentPlace = data.save.currentPlace || "hostel";
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify({ S: S, currentPlace: currentPlace })); } catch (e) {}
+        render();
+        paint(name + " · restored from cloud", true);
+      });
+    }
+
+    function openAuth() {
+      var wrap = el("modalWrap"), box = el("modalBox");
+      box.innerHTML =
+        "<h2>Campus account</h2>" +
+        "<p>Your save follows you to any phone, and your name shows up on the campus leaderboard.</p>" +
+        '<input id="cloudName" maxlength="18" placeholder="Name, e.g. Chidera" autocomplete="username" />' +
+        '<input id="cloudPass" type="password" placeholder="Password (6+ characters)" autocomplete="current-password" />' +
+        '<button class="btn" id="cloudGo">Sign in</button>' +
+        '<button class="btn ghost" id="cloudNew">Create account</button>' +
+        '<button class="btn ghost" id="cloudSkip">Not now</button>';
+      wrap.classList.add("show");
+
+      function creds() {
+        return { name: (el("cloudName").value || "").trim(), pass: el("cloudPass").value || "" };
+      }
+      function done(data) {
+        token = data.token; name = data.user.name; remember();
+        wrap.classList.remove("show");
+        paint(name + " · connected", true);
+        heartbeat();
+        pushSave();
+        refreshPresence();
+      }
+      function fail(e) {
+        var t = el("cloudTxt");
+        box.insertAdjacentHTML("beforeend", '<p class="cloud-note" style="color:#ff8fb1">' + e.message + "</p>");
+      }
+      el("cloudGo").onclick = function () {
+        var c = creds();
+        api("/api/auth/login", { method: "POST", body: c }).then(done).catch(fail);
+      };
+      el("cloudNew").onclick = function () {
+        var c = creds();
+        api("/api/auth/register", { method: "POST", body: c }).then(done).catch(fail);
+      };
+      el("cloudSkip").onclick = function () { wrap.classList.remove("show"); };
+    }
+
+    function openHub() {
+      var wrap = el("modalWrap"), box = el("modalBox");
+      var h = "<h2>" + (name || "Campus") + "</h2>";
+      h += '<p class="cloud-note">Loading the campus board...</p>';
+      box.innerHTML = h;
+      wrap.classList.add("show");
+
+      Promise.all([api("/api/leaderboard"), api("/api/world"), api("/api/presence")])
+        .then(function (res) {
+          var board = res[0].players || [], world = res[1] || {}, here = res[2].online || [];
+          var html = "<h2>" + (name ? name : "Campus") + "</h2>";
+          html += '<p class="cloud-note">' + (world.players || 0) + " accounts · " + (world.runs || 0) +
+            " runs played · " + (here.length || 0) + " on campus now</p>";
+          html += '<p class="lb-head">Richest students</p>';
+          if (!board.length) html += '<p class="cloud-note">Nobody has posted a score yet. Be the first.</p>';
+          for (var i = 0; i < board.length; i++) {
+            var b = board[i];
+            html += '<div class="lb-row"><span class="n">' + (i + 1) + ". " + b.name + "</span>" +
+              "<b>" + "\u20a6" + Number(b.net_worth).toLocaleString() + "</b>" +
+              "<span>" + Number(b.cgpa).toFixed(2) + "</span></div>";
+          }
+          html += '<p class="lb-head">On campus now</p>';
+          if (!here.length) html += '<p class="cloud-note">It is quiet. Nobody is online.</p>';
+          for (var j = 0; j < here.length; j++) {
+            html += '<div class="lb-row"><span class="n">' + here[j].name + (here[j].you ? " (you)" : "") +
+              "</span><span>" + here[j].place + "</span></div>";
+          }
+          box.innerHTML = html +
+            '<button class="btn" id="hubSync">Save my progress now</button>' +
+            '<button class="btn ghost" id="hubRestore">Restore cloud save</button>' +
+            '<button class="btn ghost" id="hubOut">Sign out</button>' +
+            '<button class="btn ghost" id="hubClose">Close</button>';
+          el("hubSync").onclick = function () { pushSave().then(function () { openHub(); }); };
+          el("hubRestore").onclick = function () {
+            if (!confirm("Replace the game on this phone with your cloud save?")) return;
+            restoreFromCloud().then(openHub).catch(function (e) { alert(e.message); });
+          };
+          el("hubOut").onclick = function () {
+            token = null; name = null; remember();
+            if (window.OCL3D && window.OCL3D.setPeers) window.OCL3D.setPeers([]);
+            paint("Offline save on this device", false);
+            wrap.classList.remove("show");
+          };
+          el("hubClose").onclick = function () { wrap.classList.remove("show"); };
+        })
+        .catch(function (e) {
+          box.innerHTML = "<h2>Campus board</h2><p class=\"cloud-note\">Could not reach the server: " +
+            e.message + "</p><p class=\"cloud-note\">The game still works offline, your save stays on this phone.</p>" +
+            '<button class="btn ghost" id="hubClose2">Close</button>';
+          el("hubClose2").onclick = function () { wrap.classList.remove("show"); };
+        });
+    }
+
+    function wire() {
+      var btn = el("cloudBtn");
+      if (btn) btn.onclick = function () { if (signedIn()) openHub(); else openAuth(); };
+      var act = el("cloudAct");
+      if (act) act.onclick = function () { if (signedIn()) openHub(); else openAuth(); };
+      var txt = el("cloudTxt");
+      if (txt) txt.onclick = function () { if (signedIn()) openHub(); else openAuth(); };
+    }
+
+    function goOffline() {
+      var bar = el("cloudBar"), btn = el("cloudBtn");
+      if (bar) bar.innerHTML = '<span class="dot"></span><span class="txt">Playing offline · saves on this phone</span>';
+      if (btn) btn.style.display = "none";
+      window.OWERRI_ONLINE = false;
+    }
+
+    function init() {
+      wire();
+      try { token = localStorage.getItem(TOKEN_KEY); name = localStorage.getItem(NAME_KEY); } catch (e) {}
+      /* no reachable server means no accounts at all: do not dangle a button that cannot work */
+      api("/api/health").then(function (h) {
+        if (!h || !h.ok) { goOffline(); return; }
+        window.OWERRI_ONLINE = true;
+        start();
+      }).catch(function () { goOffline(); });
+    }
+
+    function start() {
+      if (token) {
+        api("/api/me").then(function (d) {
+          name = d.user.name; remember();
+          paint(name + " · connected", true);
+          heartbeat(); refreshPresence();
+        }).catch(function () {
+          token = null; name = null; remember();
+          paint("Offline save on this device", false);
+          refreshPresence();
+        });
+      } else {
+        refreshPresence();
+      }
+      beat = setInterval(heartbeat, 45000);
+      poll = setInterval(refreshPresence, 20000);
+      window.addEventListener("online", function () { if (token) pushSave(); });
+    }
+
+    return {
+      init: init, touch: touch, place: place, push: pushSave,
+      open: function () { if (signedIn()) openHub(); else openAuth(); },
+      signedIn: signedIn
+    };
+  })();
+
+  /* ============ persistence ============ */
+  var SAVE_KEY = "owerri-campus-live-v1";
+
+  function save() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ S: S, currentPlace: currentPlace })); } catch (e) {}
+    Cloud.touch();
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
+      var d = JSON.parse(raw);
+      if (!d || !d.S) return false;
+      S = d.S;
+      currentPlace = d.currentPlace || "hostel";
+      if (!S.rels) S.rels = { chidi: 25, amaka: 20, okonkwo: 15, nkechi: 30 };
+      if (!S.skills) S.skills = { hustle: 5, social: 5 };
+      if (!S.biz) S.biz = { level: 0 };
+      if (typeof S.bizBoost !== "number") S.bizBoost = 0;
+      if (!S.look) S.look = { skin: 2, hair: 0, hairStyle: 0, top: 0, bottom: 0 };
+      if (!S.phase) S.phase = "campus";
+      if (typeof S.job === "undefined") S.job = null;
+      if (typeof S.careerWeeks !== "number") S.careerWeeks = 0;
+      if (typeof S.finished !== "boolean") S.finished = false;
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function startFresh() {
+    var wrap = document.getElementById("modalWrap");
+    var box = document.getElementById("modalBox");
+    box.innerHTML =
+      "<h2>Who are you?</h2>" +
+      "<p>Enter your name. The game randomly decides what you were born into \u2014 Uncle Abroad, Hustler, or Scholarship Kid.</p>" +
+      '<input id="nameInput" maxlength="18" placeholder="e.g. Chidera" />' +
+      '<button class="btn" id="goBtn">Start my life in Owerri</button>';
+    wrap.classList.add("show");
+    document.getElementById("goBtn").addEventListener("click", function () {
+      var v = (document.getElementById("nameInput").value || "").trim();
+      wrap.classList.remove("show");
+      newGame(v || "Ifeanyi");
+    });
+  }
+
+  /* ============ boot ============ */
+  function boot() {
+    if (!load()) { startFresh(); }
+    else { render(); }
+
+    setInterval(function () {
+      if (!S) return;
+      if (S.graduated && S.phase !== "career") return;
+      if (document.getElementById("modalWrap").classList.contains("show")) return;
+      advanceHours(1);
+    }, HOUR_MS);
+
+    Cloud.init();
+
+    var cbtn = document.getElementById("customizeBtn");
+    if (cbtn) cbtn.addEventListener("click", function () { if (S) openAvatarEditor(); });
+
+    document.getElementById("modalWrap").addEventListener("click", function (e) {
+      if (e.target === this && S) this.classList.remove("show");
+    });
+  }
+
+  if (window.__OCL_TEST__) {
+    window.OCL = {
+      state: function () { return S; },
+      newGame: newGame,
+      doAction: doAction,
+      advanceHours: advanceHours,
+      places: PLACES,
+      render: render
+    };
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+
+<script type="module">
+import * as THREE from "https://unpkg.com/three@0.160.0/build/three.module.js";
+
+(function () {
+  var canvas = document.getElementById("scene");
+  if (!canvas) return;
+
+  var SKINS = ["#f4d7b8", "#e6bd95", "#cf9569", "#a2683f", "#6b4229"];
+  var HAIRS = ["#101414", "#2b1c12", "#3d2a1a", "#1c1c1c"];
+  var TOPS = ["#35d07f", "#4a8fe7", "#ffd166", "#ff8fb1", "#e8f5ec", "#a07ce0"];
+  var BOTTOMS = ["#22352a", "#2b3b52", "#4a3a2a", "#101014", "#6b4a2a"];
+
+  /* ---- city layout: 5 x 5 blocks, roads between (x, z in world units) ---- */
+  var SPOTS = {
+    hostel:    { x: -9.2, z: -9.2, w: 2.8, d: 2.2, h: 2.4, c: 0xc98f63, label: "\ud83d\uded1 Hostel" },
+    lecture:   { x: -4.6, z: -9.2, w: 3.4, d: 2.4, h: 3.4, c: 0x8fa7c9, label: "\ud83c\udf93 Lecture" },
+    library:   { x:  0.0, z: -9.2, w: 3.0, d: 2.4, h: 3.8, c: 0xa8a2c9, label: "\ud83d\udcda Library" },
+    cafeteria: { x:  4.6, z: -9.2, w: 2.6, d: 2.2, h: 2.0, c: 0xd98b5e, label: "\ud83c\udf5b Cafeteria" },
+    chapel:    { x:  9.2, z: -9.2, w: 2.4, d: 2.4, h: 3.6, c: 0xd7d2c4, label: "\u26ea Chapel" },
+
+    field:     { x: -9.2, z: -4.6, flat: true, c: 0x2f6b3f, label: "\u26bd Sports" },
+    hustle:    { x: -4.6, z: -4.6, w: 2.6, d: 2.0, h: 1.6, c: 0x9c7a4a, label: "\ud83d\udcbc Hustle" },
+    biz:       { x:  0.0, z: -4.6, w: 2.4, d: 2.2, h: 1.8, c: 0xd9a441, label: "\ud83c\udfea Business" },
+    office:    { x:  4.6, z: -4.6, w: 3.0, d: 2.4, h: 4.2, c: 0x6f8899, label: "\ud83c\udfe2 Office" },
+    market:    { x:  9.2, z: -4.6, w: 3.0, d: 2.2, h: 1.4, c: 0xb85c4a, label: "\ud83c\udfe5 Market" },
+
+    nightlife: { x: -9.2, z:  0.0, w: 2.8, d: 2.2, h: 2.2, c: 0x8c4a8c, label: "\ud83c\udf89 Nightlife" }
+  };
+
+  /* buildings that fill the city but are not part of the game loop */
+  var DECOR = [
+    { x: -4.6, z:  0.0, w: 2.6, d: 2.0, h: 1.8, c: 0x8a6f52, label: "\ud83c\udfe6 Plaza" },
+    { x:  0.0, z:  0.0, w: 3.0, d: 2.2, h: 3.0, c: 0x7d8f9c, label: "\ud83c\udfe6 Bank" },
+    { x:  4.6, z:  0.0, w: 2.6, d: 2.2, h: 2.6, c: 0xbfc6cc, label: "\ud83c\udfe5 Hospital" },
+    { x:  9.2, z:  0.0, w: 2.4, d: 2.0, h: 1.6, c: 0x9a8f7a, label: "\ud83d\udc6e Police" },
+    { x: -9.2, z:  4.6, w: 2.6, d: 2.0, h: 1.2, c: 0xa9764f },
+    { x: -4.6, z:  4.6, w: 2.8, d: 2.0, h: 1.4, c: 0x8f7a5c },
+    { x:  0.0, z:  4.6, w: 2.4, d: 2.0, h: 1.1, c: 0xb08a5c },
+    { x:  4.6, z:  4.6, w: 2.6, d: 2.0, h: 1.7, c: 0x7f8a72 },
+    { x:  9.2, z:  4.6, w: 2.4, d: 2.0, h: 1.3, c: 0xa1836a },
+    { x: -9.2, z:  9.2, w: 3.0, d: 2.2, h: 2.2, c: 0xc0a184 },
+    { x: -4.6, z:  9.2, w: 2.8, d: 2.2, h: 2.6, c: 0xb09074 },
+    { x:  0.0, z:  9.2, w: 2.6, d: 2.2, h: 2.0, c: 0xcaa98c },
+    { x:  4.6, z:  9.2, w: 2.4, d: 2.0, h: 1.5, c: 0x94a08a },
+    { x:  9.2, z:  9.2, w: 3.0, d: 2.2, h: 2.4, c: 0xb9a087 }
+  ];
+
+  var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0c1712);
+  scene.fog = new THREE.Fog(0x0c1712, 30, 58);
+
+  var camera = new THREE.OrthographicCamera(-8, 8, 8, -8, 0.1, 200);
+  camera.position.set(16, 16, 16);
+  camera.lookAt(0, 0, 0);
+
+  scene.add(new THREE.HemisphereLight(0xdff2e6, 0x1a2c20, 1.15));
+  var key = new THREE.DirectionalLight(0xfff3d6, 1.55);
+  key.position.set(10, 18, 8);
+  scene.add(key);
+  var fill = new THREE.DirectionalLight(0x86c7ff, 0.45);
+  fill.position.set(-12, 9, -10);
+  scene.add(fill);
+
+  function mat(color, rough) {
+    return new THREE.MeshStandardMaterial({ color: color, roughness: rough === undefined ? 0.8 : rough, metalness: 0.03 });
+  }
+
+  /* ---- ground, roads, kerbs ---- */
+  var grass = new THREE.Mesh(new THREE.BoxGeometry(26, 0.4, 26), mat(0x2f6142, 0.95));
+  grass.position.y = -0.2;
+  scene.add(grass);
+
+  /* land beyond the city blocks so the frame reads as a place, not a void */
+  var land = new THREE.Mesh(new THREE.BoxGeometry(52, 0.3, 52), mat(0x1d3b2b, 0.98));
+  land.position.y = -0.32;
+  scene.add(land);
+
+  var roadMat = mat(0x39443c, 1);
+  var kerbMat = mat(0x8a9188, 0.95);
+  var laneMat = mat(0xd8d2b4, 1);
+  var ROADS = [-6.9, -2.3, 2.3, 6.9];
+  for (var ri = 0; ri < ROADS.length; ri++) {
+    var rh = new THREE.Mesh(new THREE.BoxGeometry(26, 0.06, 1.7), roadMat);
+    rh.position.set(0, 0.01, ROADS[ri]);
+    scene.add(rh);
+    var rv = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.06, 26), roadMat);
+    rv.position.set(ROADS[ri], 0.012, 0);
+    scene.add(rv);
+    var dashH = new THREE.Mesh(new THREE.BoxGeometry(26, 0.08, 0.06), laneMat);
+    dashH.position.set(0, 0.03, ROADS[ri]);
+    scene.add(dashH);
+    var dashV = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, 26), laneMat);
+    dashV.position.set(ROADS[ri], 0.032, 0);
+    scene.add(dashV);
+    var kh1 = new THREE.Mesh(new THREE.BoxGeometry(26, 0.14, 0.16), kerbMat);
+    kh1.position.set(0, 0.05, ROADS[ri] - 0.93);
+    scene.add(kh1);
+    var kh2 = kh1.clone(); kh2.position.z = ROADS[ri] + 0.93; scene.add(kh2);
+    var kv1 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, 26), kerbMat);
+    kv1.position.set(ROADS[ri] - 0.93, 0.05, 0);
+    scene.add(kv1);
+    var kv2 = kv1.clone(); kv2.position.x = ROADS[ri] + 0.93; scene.add(kv2);
+  }
+
+  /* streetlights along the main crossings */
+  function lamp(x, z) {
+    var g = new THREE.Group();
+    g.position.set(x, 0, z);
+    var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 1.5, 6), mat(0x2b3230));
+    pole.position.y = 0.75;
+    g.add(pole);
+    var bulb = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8),
+      new THREE.MeshStandardMaterial({ color: 0xfff0c0, emissive: 0xffd98a, emissiveIntensity: 1.4 }));
+    bulb.position.y = 1.55;
+    g.add(bulb);
+    scene.add(g);
+  }
+  for (var li = 0; li < ROADS.length; li++) {
+    lamp(ROADS[li] + 1.3, ROADS[li] + 1.3);
+    lamp(ROADS[li] - 1.3, ROADS[li] - 1.3);
+  }
+
+  /* ---- buildings ---- */
+  var buildings = {};
+  function labelSprite(text) {
+    var c = document.createElement("canvas");
+    c.width = 256; c.height = 96;
+    var g = c.getContext("2d");
+    g.fillStyle = "rgba(8,18,13,0.78)";
+    g.beginPath();
+    g.roundRect ? g.roundRect(4, 4, 248, 88, 22) : g.rect(4, 4, 248, 88);
+    g.fill();
+    g.font = "44px -apple-system, Segoe UI, Roboto, sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillStyle = "#e8f5ec";
+    g.fillText(text, 128, 52);
+    var tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 2;
+    var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+    sp.scale.set(1.5, 0.56, 1);
+    return sp;
+  }
+
+  function buildSpot(id, s) {
+    var g = new THREE.Group();
+    g.position.set(s.x, 0, s.z);
+    if (s.flat) {
+      var pitch = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 1.5), mat(s.c, 1));
+      pitch.position.y = 0.05;
+      g.add(pitch);
+      var line = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.02, 0.04), mat(0xe8f5ec, 1));
+      line.position.y = 0.1;
+      g.add(line);
+    } else {
+      var body = new THREE.Mesh(new THREE.BoxGeometry(s.w, s.h, s.d), mat(s.c, 0.85));
+      body.position.y = s.h / 2;
+      body.castShadow = true;
+      g.add(body);
+      var roof = new THREE.Mesh(new THREE.BoxGeometry(s.w * 1.08, 0.1, s.d * 1.08), mat(0x1d2a22, 0.9));
+      roof.position.y = s.h + 0.05;
+      g.add(roof);
+      var winMat = new THREE.MeshStandardMaterial({ color: 0xffe9b0, emissive: 0xffcf6b, emissiveIntensity: 0.9, roughness: 0.4 });
+      var cols = 2, rows = s.h > 1.6 ? 2 : 1;
+      for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < cols; c++) {
+          var win = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.04), winMat);
+          win.position.set(-s.w / 3 + c * (s.w / 1.5), 0.45 + r * 0.55, s.d / 2 + 0.02);
+          g.add(win);
+        }
+      }
+      var door = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.42, 0.05), mat(0x241a12, 0.9));
+      door.position.set(0, 0.21, s.d / 2 + 0.03);
+      g.add(door);
+    }
+    var lab = labelSprite(s.label);
+    lab.position.set(0, (s.h || 0.3) + 0.62, 0);
+    g.add(lab);
+    scene.add(g);
+    buildings[id] = g;
+  }
+
+  for (var id in SPOTS) if (SPOTS.hasOwnProperty(id)) buildSpot(id, SPOTS[id]);
+
+  /* decorative city blocks, quietly built (no label clutter) */
+  for (var di = 0; di < DECOR.length; di++) {
+    var dsp = DECOR[di];
+    var gd = new THREE.Group();
+    gd.position.set(dsp.x, 0, dsp.z);
+    var bd = new THREE.Mesh(new THREE.BoxGeometry(dsp.w, dsp.h, dsp.d), mat(dsp.c, 0.88));
+    bd.position.y = dsp.h / 2;
+    gd.add(bd);
+    var rf = new THREE.Mesh(new THREE.BoxGeometry(dsp.w * 1.07, 0.09, dsp.d * 1.07), mat(0x1d2a22, 0.9));
+    rf.position.y = dsp.h + 0.045;
+    gd.add(rf);
+    var wm = new THREE.MeshStandardMaterial({ color: 0xffe9b0, emissive: 0xffcf6b, emissiveIntensity: 0.75, roughness: 0.4 });
+    for (var dr = 0; dr < (dsp.h > 2.4 ? 2 : 1); dr++) {
+      for (var dc = 0; dc < 2; dc++) {
+        var wn = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.3, 0.05), wm);
+        wn.position.set(-dsp.w / 3 + dc * (dsp.w / 1.5), 0.55 + dr * 0.7, dsp.d / 2 + 0.02);
+        gd.add(wn);
+      }
+    }
+    if (dsp.label) {
+      var dl = labelSprite(dsp.label);
+      dl.scale.set(2.2, 0.62, 1);
+      dl.position.set(0, dsp.h + 0.55, 0);
+      gd.add(dl);
+    }
+    scene.add(gd);
+  }
+
+  /* ---- trees for texture ---- */
+  function tree(x, z) {
+    var g = new THREE.Group();
+    g.position.set(x, 0, z);
+    var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.5, 6), mat(0x4a3524));
+    trunk.position.y = 0.25;
+    g.add(trunk);
+    var crown = new THREE.Mesh(new THREE.SphereGeometry(0.34, 10, 8), mat(0x2f7d4a, 0.95));
+    crown.position.y = 0.62;
+    g.add(crown);
+    scene.add(g);
+  }
+  var TREES = [[-11.6, -6.9], [11.6, -6.9], [-11.6, 2.3], [11.6, 2.3],
+               [-11.6, 6.9], [11.6, 6.9], [-6.9, 11.6], [2.3, 11.6], [-2.3, -11.6], [6.9, -11.6]];
+  for (var ti = 0; ti < TREES.length; ti++) tree(TREES[ti][0], TREES[ti][1]);
+
+  /* ---- traffic ---- */
+  var cars = [];
+  function car(x, z, colour, dir) {
+    var g = new THREE.Group();
+    var body = new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.26, 0.42), mat(colour, 0.55));
+    body.position.y = 0.2;
+    g.add(body);
+    var top = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.2, 0.36), mat(0x2a3230, 0.4));
+    top.position.set(-0.05, 0.42, 0);
+    g.add(top);
+    var lightMat = new THREE.MeshStandardMaterial({ color: 0xfff6cc, emissive: 0xfff0b0, emissiveIntensity: 1.1 });
+    var lamp1 = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.07, 0.1), lightMat);
+    lamp1.position.set(0.39, 0.2, 0.12);
+    g.add(lamp1);
+    var lamp2 = lamp1.clone(); lamp2.position.z = -0.12; g.add(lamp2);
+    g.position.set(x, 0, z);
+    scene.add(g);
+    return { g: g, dir: dir, speed: 0.022 + Math.random() * 0.012, lane: z };
+  }
+  cars.push(car(-14, -7.4, 0xd94f4f, 1));
+  cars.push(car(6, -6.4, 0x4f7fd9, -1));
+  cars.push(car(-2, 1.8, 0xe8c14a, 1));
+  cars.push(car(11, 7.4, 0x6fbf9a, -1));
+
+  /* ---- your character ---- */
+  var skinMat = mat(SKINS[2], 0.7), topMat = mat(TOPS[0], 0.7), bottomMat = mat(BOTTOMS[0], 0.75), hairMat = mat(HAIRS[0], 0.75);
+  var hero = new THREE.Group();
+  scene.add(hero);
+
+  var torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.13, 0.2, 8, 14), topMat);
+  torso.position.y = 0.68;
+  hero.add(torso);
+  var head = new THREE.Mesh(new THREE.SphereGeometry(0.105, 20, 16), skinMat);
+  head.position.y = 0.93;
+  hero.add(head);
+  var neck = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.042, 0.05, 10), skinMat);
+  neck.position.y = 0.83;
+  hero.add(neck);
+
+  var hairGroup = new THREE.Group();
+  hero.add(hairGroup);
+  var hairShort = new THREE.Mesh(new THREE.SphereGeometry(0.112, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
+  hairShort.position.y = 0.94;
+  var hairAfro = new THREE.Mesh(new THREE.SphereGeometry(0.142, 16, 14), hairMat);
+  hairAfro.position.y = 0.965;
+  var hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.116, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.42), mat(0x2f6f4f));
+  hairCap.position.y = 0.945;
+  hairGroup.add(hairShort, hairAfro, hairCap);
+
+  var braids = new THREE.Group();
+  for (var b = 0; b < 7; b++) {
+    var br = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.01, 0.2, 6), hairMat);
+    var ang = (b / 7) * Math.PI * 2;
+    br.position.set(Math.cos(ang) * 0.088, 0.87, Math.sin(ang) * 0.088);
+    braids.add(br);
+  }
+  hairGroup.add(braids);
+
+  function limb(pivotY, pivotX, radius, length, material) {
+    var pivot = new THREE.Group();
+    pivot.position.set(pivotX, pivotY, 0);
+    var m = new THREE.Mesh(new THREE.CapsuleGeometry(radius, length, 6, 10), material);
+    m.position.y = -length / 2 - radius * 0.4;
+    pivot.add(m);
+    return pivot;
+  }
+  var armL = limb(0.78, -0.16, 0.038, 0.18, skinMat);
+  var armR = limb(0.78, 0.16, 0.038, 0.18, skinMat);
+  var legL = limb(0.5, -0.065, 0.046, 0.24, bottomMat);
+  var legR = limb(0.5, 0.065, 0.046, 0.24, bottomMat);
+  hero.add(armL, armR, legL, legR);
+
+  function shoe(pivot) {
+    var s = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.04, 0.13), mat(0x141a16));
+    s.position.set(0, -0.44, 0.015);
+    pivot.add(s);
+  }
+  shoe(legL); shoe(legR);
+
+  /* ---- other students walking around ---- */
+  var NPC_COLORS = [0x4a8fe7, 0xd9a441, 0xd97a9c, 0x6fbf9a, 0xb98fe0];
+  var npcs = [];
+  function makeNPC(i) {
+    var g = new THREE.Group();
+    var body = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.18, 6, 10), mat(NPC_COLORS[i % NPC_COLORS.length], 0.8));
+    body.position.y = 0.62;
+    g.add(body);
+    var hd = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 12), mat(SKINS[i % SKINS.length], 0.7));
+    hd.position.y = 0.84;
+    g.add(hd);
+    g.position.set((Math.random() - 0.5) * 20, 0, (Math.random() - 0.5) * 20);
+    scene.add(g);
+    return { g: g, target: new THREE.Vector3((Math.random() - 0.5) * 20, 0, (Math.random() - 0.5) * 20), speed: 0.005 + Math.random() * 0.006 };
+  }
+  for (var n = 0; n < 9; n++) npcs.push(makeNPC(n));
+
+  /* ---- state ---- */
+  var lookState = { skin: 2, hair: 0, hairStyle: 0, top: 0, bottom: 0 };
+  var animState = "idle";
+  var target = new THREE.Vector3(-3.3, 0, -2.2);
+  var t0 = performance.now();
+  var done = { arm: 0, leg: 0, bodyY: 0, bodyRot: 0 };
+
+  hero.position.copy(target);
+
+  function applyLook(look) {
+    if (!look) return;
+    lookState = look;
+    skinMat.color.set(SKINS[look.skin || 0]);
+    hairMat.color.set(HAIRS[look.hair || 0]);
+    topMat.color.set(TOPS[look.top || 0]);
+    bottomMat.color.set(BOTTOMS[look.bottom || 0]);
+    hairShort.visible = false; hairAfro.visible = false; braids.visible = false; hairCap.visible = false;
+    if (look.hairStyle === 1) hairAfro.visible = true;
+    else if (look.hairStyle === 2) braids.visible = true;
+    else if (look.hairStyle === 3) hairCap.visible = true;
+    else hairShort.visible = true;
+  }
+
+  function setPlace(id) {
+    var s = SPOTS[id];
+    if (!s) return;
+    target.set(s.x, 0, s.z + (s.d ? s.d / 2 + 0.55 : 0.9));
+  }
+
+  function setAnim(name) { animState = name || "idle"; }
+
+  function approach(cur, tgt, k) { return cur + (tgt - cur) * k; }
+
+  function resize() {
+    var w = canvas.clientWidth || 320, h = canvas.clientHeight || 240;
+    var aspect = w / h;
+    var view = 11.4;
+    camera.left = -view * aspect;
+    camera.right = view * aspect;
+    camera.top = view;
+    camera.bottom = -view;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+
+  var walking = false;
+
+  function tick() {
+    var t = (performance.now() - t0) / 1000;
+
+    var dx = target.x - hero.position.x;
+    var dz = target.z - hero.position.z;
+    var dist = Math.sqrt(dx * dx + dz * dz);
+    walking = dist > 0.08;
+    if (walking) {
+      hero.position.x += dx * 0.06;
+      hero.position.z += dz * 0.06;
+      var face = Math.atan2(dx, dz);
+      hero.rotation.y = approach(hero.rotation.y, face, 0.15);
+    }
+
+    var moving = walking || animState === "walk";
+    var sitting = animState === "sit" || animState === "work";
+    var armTarget = 0, legTarget = 0, bodyY = 0, bodyRot = 0;
+
+    if (moving) {
+      legTarget = Math.sin(t * 9) * 0.5;
+      armTarget = Math.sin(t * 9 + Math.PI) * 0.4;
+      bodyY = Math.abs(Math.sin(t * 9)) * 0.02;
+    } else if (sitting) {
+      legTarget = -1.2;
+      armTarget = animState === "work" ? Math.sin(t * 5) * 0.45 - 0.45 : -0.45;
+      bodyY = -0.16;
+    } else if (animState === "sleep") {
+      bodyRot = -Math.PI / 2;
+      bodyY = -0.34;
+    } else if (animState === "dance") {
+      armTarget = -2.0 + Math.sin(t * 7) * 0.25;
+      legTarget = Math.sin(t * 7) * 0.28;
+      bodyY = Math.abs(Math.sin(t * 3.5)) * 0.04;
+      bodyRot = Math.sin(t * 3.5) * 0.1;
+    } else {
+      armTarget = Math.sin(t * 1.6) * 0.05;
+      bodyY = Math.sin(t * 1.6) * 0.008;
+    }
+
+    done.leg = approach(done.leg, legTarget, 0.2);
+    done.arm = approach(done.arm, armTarget, 0.2);
+    done.bodyY = approach(done.bodyY, bodyY, 0.2);
+    done.bodyRot = approach(done.bodyRot, bodyRot, 0.12);
+
+    legL.rotation.x = done.leg;
+    legR.rotation.x = -done.leg;
+    armL.rotation.x = done.arm;
+    armR.rotation.x = done.arm;
+    hero.position.y = done.bodyY;
+    hero.rotation.z = done.bodyRot;
+
+    for (var i = 0; i < npcs.length; i++) {
+      var np = npcs[i];
+      var ndx = np.target.x - np.g.position.x;
+      var ndz = np.target.z - np.g.position.z;
+      var nd = Math.sqrt(ndx * ndx + ndz * ndz);
+      if (nd < 0.1) {
+        np.target.set((Math.random() - 0.5) * 22, 0, (Math.random() - 0.5) * 22);
+      } else {
+        np.g.position.x += ndx * np.speed * 3;
+        np.g.position.z += ndz * np.speed * 3;
+        np.g.rotation.y = approach(np.g.rotation.y, Math.atan2(ndx, ndz), 0.1);
+        np.g.position.y = Math.abs(Math.sin(t * 6 + i)) * 0.015;
+      }
+    }
+
+    for (var ci = 0; ci < cars.length; ci++) {
+      var c = cars[ci];
+      c.g.position.x += c.speed * c.dir;
+      if (c.g.position.x > 14) c.g.position.x = -14;
+      if (c.g.position.x < -14) c.g.position.x = 14;
+      c.g.rotation.y = c.dir > 0 ? 0 : Math.PI;
+    }
+
+    if (peers) {
+      for (var pi = 0; pi < peers.length; pi++) {
+        var pr = peers[pi];
+        var px = pr.g.position.x - pr.tx, pz = pr.g.position.z - pr.tz;
+        if (Math.abs(px) + Math.abs(pz) > 0.12) {
+          pr.g.position.x += px * 0.02;
+          pr.g.position.z += pz * 0.02;
+          pr.g.rotation.y = approach(pr.g.rotation.y, Math.atan2(px, pz), 0.08);
+        }
+      }
+    }
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(tick);
+  }
+
+  /* ---- other players, pulled from the backend and dropped onto the map ---- */
+  var peers = [];
+  var PEER_COLORS = [0x4a8fe7, 0xd9a441, 0xd97a9c, 0x6fbf9a, 0xb98fe0, 0xe86a6a];
+
+  function setPeers(list) {
+    for (var i = 0; i < peers.length; i++) scene.remove(peers[i].g);
+    peers = [];
+    if (!list || !list.length) return;
+    for (var j = 0; j < list.length && j < 12; j++) {
+      var who = list[j];
+      if (who.you) continue;
+      var spot = SPOTS[who.place] || SPOTS.hostel;
+      var g = new THREE.Group();
+      var body = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.18, 6, 10),
+        mat(PEER_COLORS[j % PEER_COLORS.length], 0.8));
+      body.position.y = 0.62;
+      g.add(body);
+      var hd = new THREE.Mesh(new THREE.SphereGeometry(0.09, 14, 12), mat(0xe6bd95, 0.7));
+      hd.position.y = 0.84;
+      g.add(hd);
+      var tag = labelSprite(String(who.name || "student").slice(0, 10));
+      tag.scale.set(1.15, 0.42, 1);
+      tag.position.set(0, 1.15, 0);
+      g.add(tag);
+      var jx = (Math.random() - 0.5) * 1.2;
+      var jz = (Math.random() - 0.5) * 1.2;
+      g.position.set(spot.x + jx, 0, spot.z + (spot.d ? spot.d / 2 + 0.7 : 1) + jz);
+      scene.add(g);
+      peers.push({ g: g, tx: spot.x + jx, tz: spot.z + (spot.d ? spot.d / 2 + 0.7 : 1) + jz });
+    }
+  }
+
+  window.OCL3D = { setLook: applyLook, setPlace: setPlace, setAnim: setAnim, resize: resize, setPeers: setPeers };
+  window.addEventListener("resize", resize);
+  resize();
+  applyLook({ skin: 2, hair: 0, hairStyle: 0, top: 0, bottom: 0 });
+  tick();
+})();
+</script>
+</body>
+</html>
